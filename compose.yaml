@@ -1,0 +1,57 @@
+x-hms: &hms
+  image: hms:local
+  build: .
+  depends_on:
+    postgres:
+      condition: service_healthy
+  environment:
+    HMS_DB_URL: jdbc:postgresql://postgres:5432/hms
+    HMS_DB_PASSWORD: ${HMS_DB_PASSWORD:?Set HMS_DB_PASSWORD}
+    HMS_SUPER_EMAIL: ${HMS_SUPER_EMAIL:-superadmin@hms.local}
+    HMS_SUPER_PASSWORD: ${HMS_SUPER_PASSWORD:-}
+    HMS_BIND_ADDRESS: 0.0.0.0
+    HMS_SECURE_COOKIE: ${HMS_SECURE_COOKIE:-false}
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hms
+      POSTGRES_USER: hms
+      POSTGRES_PASSWORD: ${HMS_DB_PASSWORD:?Set HMS_DB_PASSWORD}
+    volumes:
+      - hms-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hms -d hms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *hms
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HMS_PORT:-8080}:8080"
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3
+          read -r status <&3
+          [[ "$$status" == "HTTP/1.1 200 "* ]]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+  console:
+    <<: *hms
+    profiles: ["console"]
+    command: ["--console"]
+    stdin_open: true
+    tty: true
+
+volumes:
+  hms-data:

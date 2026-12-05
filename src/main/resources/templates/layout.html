@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title + ' · HMS'}">HMS</title><link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar">
+  <a class="brand" th:href="@{/(hospital=${hospital})}"><span class="mark" aria-hidden="true">+</span> HMS</a>
+  <nav aria-label="Main navigation">
+    <a th:href="@{/(hospital=${hospital})}" th:classappend="${module == null} ? 'active'">Overview</a>
+    <a th:each="item : ${modules}" th:href="@{/manage/{item}(item=${item.name()},hospital=${hospital})}"
+       th:classappend="${item == module} ? 'active'" th:text="${item.label}"></a>
+  </nav>
+  <div class="identity"><strong th:text="${email}"></strong><span th:text="${role}"></span>
+    <a th:href="@{/password}">Change password</a><form method="post" th:action="@{/logout}"><button class="subtle" type="submit">Sign out</button></form>
+  </div>
+</aside>
+<header class="topbar" th:fragment="topbar">
+  <span th:if="${!global}" th:each="site : ${hospitals}" th:text="${site.name}"></span>
+  <form th:if="${global}" method="get"
+        th:action="${module == null} ? @{/} : @{/manage/{item}(item=${module.name()})}">
+    <label for="hospital">Hospital</label>
+    <select id="hospital" name="hospital">
+      <option value="">All hospitals</option>
+      <option th:each="site : ${hospitals}" th:value="${site.id}" th:text="${site.name}"
+              th:selected="${site.id == hospital}"></option>
+    </select>
+    <button class="subtle" type="submit">Apply</button>
+  </form>
+</header>
+</body></html>

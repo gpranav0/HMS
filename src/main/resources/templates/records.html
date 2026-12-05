@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${module.label})}"></head>
+<body class="shell">
+<aside th:replace="~{layout :: sidebar}"></aside>
+<main>
+  <header th:replace="~{layout :: topbar}"></header>
+  <section class="content">
+    <h1 th:text="${module.label}"></h1>
+    <p class="alert" role="status" th:if="${notice}" th:text="${notice}"></p>
+    <p class="alert error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="muted" th:if="${global and hospital == null and !canCreate and module.name() != 'AUDIT'}">Select a hospital to manage its records.</p>
+
+    <details class="panel create" th:if="${canCreate}" th:open="${#lists.isEmpty(rows)}">
+      <summary>Add record</summary>
+      <form class="form-grid" method="post" th:action="@{/manage/{item}/save(item=${module.name()},hospital=${hospital})}">
+        <div th:replace="~{records :: fields(${null})}"></div>
+        <button type="submit">Save record</button>
+      </form>
+    </details>
+
+    <p class="panel muted" th:if="${#lists.isEmpty(rows)}">No records on this page.</p>
+    <div class="table-wrap panel" th:unless="${#lists.isEmpty(rows)}">
+      <table th:aria-label="${module.label}">
+        <thead><tr><th scope="col" th:each="cell : ${rows[0].values}" th:text="${#strings.replace(cell.key, '_', ' ')}"></th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="row : ${rows}">
+          <td th:each="cell : ${row.values}" th:text="${cell.value == null ? '—' : cell.value}"></td>
+          <td class="actions">
+            <details th:if="${row.editable}">
+              <summary>Edit</summary>
+              <form class="edit-form" method="post" th:action="@{/manage/{item}/save(item=${module.name()},hospital=${hospital})}">
+                <input type="hidden" name="id" th:value="${row.values['id']}">
+                <div th:replace="~{records :: fields(${row.values})}"></div>
+                <button type="submit">Save changes</button>
+              </form>
+            </details>
+            <form th:each="action : ${row.actions}" method="post"
+                  th:action="@{/manage/{item}/{id}/{command}(item=${module.name()},id=${row.values['id']},command=${action.id},hospital=${hospital})}">
+              <button class="subtle" type="submit" th:text="${action.label}"></button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <nav class="pager" aria-label="Pagination">
+      <a th:if="${page > 0}" th:href="@{/manage/{item}(item=${module.name()},hospital=${hospital},page=${page - 1})}">Previous</a>
+      <span th:text="${'Page ' + (page + 1)}"></span>
+      <a th:if="${hasNext}" th:href="@{/manage/{item}(item=${module.name()},hospital=${hospital},page=${page + 1})}">Next</a>
+    </nav>
+  </section>
+</main>
+<th:block th:fragment="fields(values)">
+  <label th:each="field : ${module.fields}">
+    <span th:text="${field.label + (field.reference() ? ' ID' : '')}"></span>
+    <select th:if="${field.choice()}" th:name="${field.key}" required>
+      <option value="">Select</option>
+      <option th:each="option : ${field.key == 'role' ? accountRoles : field.choices()}" th:value="${option}" th:text="${option}"></option>
+    </select>
+    <input th:unless="${field.choice()}" th:type="${field.reference() ? 'number' : field.htmlType()}"
+           th:name="${field.key}" th:value="${values == null ? '' : values[field.key]}"
+           th:step="${field.type == 'money' ? '0.01' : null}" th:required="${field.key != 'birth_date'}"
+           th:autocomplete="${field.type == 'password' ? 'new-password' : null}">
+  </label>
+</th:block>
+</body></html>

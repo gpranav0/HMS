@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Overview')}"></head>
+<body class="shell">
+<aside th:replace="~{layout :: sidebar}"></aside>
+<main>
+  <header th:replace="~{layout :: topbar}"></header>
+  <section class="content">
+    <h1>Overview</h1>
+    <p class="muted">Hospital management workspace</p>
+    <p th:if="${global and #lists.isEmpty(hospitals)}" class="alert">Create your first hospital in Hospitals, then select it to add staff and operational records.</p>
+    <div class="cards">
+      <a class="card" th:each="item : ${totals}" th:href="@{/manage/{item}(item=${item.key.name()},hospital=${hospital})}">
+        <span th:text="${item.key.label}"></span><strong th:text="${item.value}"></strong>
+      </a>
+    </div>
+  </section>
+</main></body></html>
