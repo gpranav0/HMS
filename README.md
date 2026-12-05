@@ -1,6 +1,14 @@
 # Hospital Management System
 
-HMS runs a Spring Boot 4 web application, an interactive Java console, and PostgreSQL 17. The browser and console use the same database, service rules, and staff accounts. Docker Compose builds and runs the full stack.
+HMS runs a Spring Boot 4 web application, an [Electron desktop app](standalone/README.md), an interactive Java console, and PostgreSQL 17. All three interfaces use the same service rules and staff accounts when connected to the same HMS deployment. Docker Compose builds and runs the server and database.
+
+## Try HMS
+
+- [Open the hosted web app](https://hms-hospital-management.onrender.com/) and sign in with your staff account.
+- [Download the desktop app](https://github.com/gpranav0/HMS/releases/latest) for Windows x64, macOS on Apple silicon or Intel, or Linux on x64 or ARM64. Extract the archive and follow the [desktop guide](standalone/README.md).
+- Use the Docker setup below if you want to operate your own HMS instance.
+
+HMS supports multiple hospitals. Each hospital manages its staff accounts, patient records, doctor directory, appointments, waiting queue, pharmacy inventory, and billing. Platform and hospital administrators can review audit history within their scope.
 
 ## Start with Docker
 
